@@ -185,7 +185,6 @@ export default function (pi: ExtensionAPI) {
     description: 'Read-only Git inspections in this repository.',
     promptSnippet: 'Inspect Git history, status, diffs, branches, remotes, and worktrees',
     promptGuidelines: [
-      `Prefer git_inspect over the legacy git_changes tool: it covers history, status, diffs, branches, remotes, and worktrees.`,
       `Delegate large patch reviews to a scout subagent instead of loading them in the main agent.`,
       `git_inspect output is truncated to ${formatSize(
         DEFAULT_MAX_BYTES,
@@ -218,10 +217,7 @@ export default function (pi: ExtensionAPI) {
     label: 'Git stage/unstage',
     description: 'Stage or unstage named files (paths required, no directories or globs).',
     promptSnippet: 'Stage or unstage named files',
-    promptGuidelines: [
-      'Prefer git_stage_unstage to stage or unstage specific files; commit_changes stages everything in one step.',
-      'Stage .pi/plans/ only when explicitly requested.',
-    ],
+    promptGuidelines: ['Stage .pi/plans/ only when explicitly requested.'],
     parameters: Type.Object({
       command: StringEnum(stageCommands),
       paths: Type.Array(Type.String(), { minItems: 1 }),
@@ -238,7 +234,6 @@ export default function (pi: ExtensionAPI) {
     description: 'Commit staged files with a Conventional Commit message.',
     promptSnippet: 'Commit staged changes',
     promptGuidelines: [
-      'Prefer git_commit over the legacy commit_changes tool: git_commit commits only the files already staged (use git_stage_unstage to stage them first), while commit_changes runs `git add .` and commits everything.',
       'Review the staged diff with git_inspect and propose a Conventional Commit message before committing.',
     ],
     parameters: Type.Object({
