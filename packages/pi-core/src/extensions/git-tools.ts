@@ -185,7 +185,6 @@ export default function (pi: ExtensionAPI) {
     description: 'Read-only Git inspections in this repository.',
     promptSnippet: 'Inspect Git history, status, diffs, branches, remotes, and worktrees',
     promptGuidelines: [
-      `Delegate large patch reviews to a scout subagent instead of loading them in the main agent.`,
       `git_inspect output is truncated to ${formatSize(
         DEFAULT_MAX_BYTES,
       )} / ${DEFAULT_MAX_LINES} lines. Prefer paths with diff, diff --cached, and show to limit output`,
