@@ -27,7 +27,7 @@ const stageCommands = ['stage', 'unstage'] as const
 const inspections = {
   log: ['log', '-5', '--oneline', '--decorate'],
   show: ['show', '--no-ext-diff'],
-  status: ['status', '--short', '--branch'],
+  status: ['status', '--short', '--branch', '--untracked-files=all'],
   diff: ['diff'],
   'diff --cached': ['diff', '--cached'],
   'worktree list': ['worktree', 'list'],
