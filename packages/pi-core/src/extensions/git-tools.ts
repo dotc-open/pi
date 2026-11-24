@@ -216,7 +216,7 @@ export default function (pi: ExtensionAPI) {
     label: 'Git stage/unstage',
     description: 'Stage or unstage named files (paths required, no directories or globs).',
     promptSnippet: 'Stage or unstage named files',
-    promptGuidelines: ['Stage .pi/plans/ only when explicitly requested.'],
+    promptGuidelines: [],
     parameters: Type.Object({
       command: StringEnum(stageCommands),
       paths: Type.Array(Type.String(), { minItems: 1 }),
