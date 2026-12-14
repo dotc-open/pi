@@ -4,6 +4,9 @@
  * Registers a custom tool `git_changes` that the LLM can call to read the
  * line-by-line staged, unstaged, and untracked git changes in the repository
  * (a superset of `git_staged_changes`, which is left untouched).
+ *
+ * Legacy: prefer `git_inspect` from `git-tools.ts`, which also covers history,
+ * status, branches, remotes, and worktrees. Kept for backward compatibility.
  */
 
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'

@@ -1,6 +1,10 @@
 /**
  * Stages all changes (git add .) and creates a single commit with the exact
  * message provided. Message must be Conventional Commits (repo commit-msg hook).
+ *
+ * Legacy: prefer `git_commit` from `git-tools.ts`, which commits only files
+ * already staged (stage them first with `git_stage_unstage`). Kept for
+ * backward compatibility.
  */
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 import { Type } from 'typebox'
