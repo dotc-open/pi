@@ -11,6 +11,7 @@ A collection of core extensions and tools for the [Pi coding agent](https://gith
 - **`run_npm_script`**: Execute allowlisted project scripts.
 - **`fetch_url`**: Fetch content from web pages, APIs, or raw files with output character limiting and abort signal support.
 - **`current_date`**: Get current date, weekday, time, and timezone information with support for IANA timezones.
+- **`json_read` / `json_keys`**: Read or list keys in JSON/JSONL files, using dot-path queries (`*` wildcard) with depth and string-length pruning.
 
 ## Installation
 
@@ -30,7 +31,7 @@ Or configure it in your Pi settings file (`~/.pi/agent/settings.json` or project
 
 ## Extensions & Tools
 
-The package exposes seven independent extensions registered via the Pi `ExtensionAPI`.
+The package exposes eight independent extensions registered via the Pi `ExtensionAPI`.
 
 ### 1. `subagent`
 
@@ -205,6 +206,20 @@ Provides accurate temporal context to avoid hallucinating current dates or deadl
 - **Parameters**:
   - `timezone` (`string`, optional): IANA timezone name (e.g. `'America/New_York'`, `'Europe/London'`, `'Asia/Tokyo'`). Defaults to the host system timezone.
 - **Output**: Formatted date, day of week, time, timezone label, and ISO 8601 timestamp.
+
+---
+
+### 8. `json_read` and `json_keys`
+
+Inspect JSON files (`.jsonl`/`.ndjson` are read as an array of lines) without loading them whole into context. Reads go through the `read` tool first, so lockdown read restrictions apply.
+
+- **Parameters**:
+  - `path` (`string`, required): JSON file path.
+  - `query` (`string`, optional): Dot path, e.g. `cases.*.meta.score`. `*` fans out over array items / object values.
+  - `maxDepth` (`integer`, `json_read` only): Collapse deeper nodes to `{…N keys}` / `[N items]`.
+  - `maxStringChars` (`integer`, `json_read` only): Cut longer strings with a `[N chars cut]` marker.
+- **`json_keys`**: Returns only key names of the selected object(s); arrays show as `[N items]`.
+- Output is truncated to Pi's default line/byte limits.
 
 ---
 
