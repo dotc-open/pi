@@ -16,7 +16,7 @@ assignees: ''
 
 ## Evidence of Shared Need
 
-> Which other teams have independently confirmed the same problem? Include examples, references, and names.
+> Which other teams have independently confirmed the same problem? Include examples, references, and confirming teams/contacts.
 
 ## Proposed Approach
 
