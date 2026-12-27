@@ -64,10 +64,10 @@ Ensure the `package.json` in the package directory has the following set:
 
 ```json
 {
-  "name": "@dotc/<package name>",
+  "name": "@rjac/<package name>",
   "version": "0.1.0",
   "description": "<package description>",
-  "author": "DOTC",
+  "author": "R Jacob",
   "license": "MIT",
   "keywords": ["<package name>"],
   "scripts": {

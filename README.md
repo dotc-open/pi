@@ -1,6 +1,6 @@
 # Pi
 
-A repository for DOTC's Pi packages.
+A repository for Rizvan's Pi packages.
 
 ## Setup
 
@@ -26,7 +26,7 @@ Create a release branch with the name `release/<package_name>/<semVer>`. For exa
 Bump the version:
 
 ```bash
-pnpm --filter @dotc/<package_name> version <major|minor|patch>
+pnpm --filter @rjac/<package_name> version <major|minor|patch>
 ```
 
 Commit with `chore: bump <package_name> to <semVer>`. For example, `chore: bump pi-core to 0.3.0`.
@@ -65,7 +65,7 @@ CI will run code quality checks and stage the package on npm. Check the **Action
 
 ### 4. Approve package
 
-Go to the [DOTC organisation on npm](https://www.npmjs.com/settings/dotc/packages) and approve the staged package with 2FA.
+Go to the [rjac organisation on npm](https://www.npmjs.com/settings/rjac/packages) and approve the staged package with 2FA.
 
 ## Maintenance
 
@@ -73,6 +73,6 @@ Go to the [DOTC organisation on npm](https://www.npmjs.com/settings/dotc/package
 - Token settings:
   - Bypass 2FA: `Checked`
   - Permissions: `Read and write (stage only)`
-  - Selected scopes: `@dotc` only
+  - Selected scopes: `@rjac` only
   - Organisation permissions: `No access`
   - Expiration date: `90 days`
