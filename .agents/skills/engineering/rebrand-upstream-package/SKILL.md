@@ -15,7 +15,7 @@ Take one package in `/packages` that originates from upstream and make it an `@r
 
 - Identify the package directory (e.g. `packages/pi-core`). If the user has not named one, ask.
 - Run `git status`. Do not proceed on a dirty tree containing unrelated changes.
-- Confirm you are on a feature branch off `develop`, not on `upstream`. The `upstream` branch must stay a clean mirror.
+- STOP if the current branch is `develop`, `main` or `upstream`. Ask the user to create a feature branch first (e.g. `chore/rebrand-<pkg>`), and do not edit anything until they have. The `upstream` branch must stay a clean mirror.
 - If the package is already `@rjac/*`, stop and tell the user.
 
 ### 2. Edit the package's `package.json`
@@ -45,9 +45,9 @@ Grep the repo, excluding `node_modules`, `dist` and `.git`, for `@dotc/<pkg>` an
 
 Leave other `@dotc/*` packages, the "DOTC" branding in unrelated text, and `CHANGELOG` history unchanged.
 
-### 5. Refresh the lockfile
+### 5. Check the lockfile
 
-Run `pnpm install` so that `pnpm-lock.yaml` picks up the renamed workspace package. Check that the lockfile diff only contains that package's rename (plus any renamed workspace dependency). If other entries changed, revert them and investigate.
+pnpm keys workspace packages by path, so a plain rename normally leaves `pnpm-lock.yaml` unchanged. Grep it for the old name. Run `pnpm install` only if it appears (e.g. a renamed workspace dependency), then check that the lockfile diff only contains that rename. If other entries changed, revert them and investigate.
 
 ### 6. Verify
 
