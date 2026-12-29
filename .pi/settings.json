@@ -5,6 +5,7 @@
     "npm:@dotc/pi-platform-ai-provider",
     "npm:@dotc/pi-core"
   ],
+  "defaultTools": ["+codemode"],
   "modelThinkingLevels": {
     "platform-ai/gemini-3.8-flash": "medium",
     "platform-ai/azure.claude-haiku-5-5": "medium",
@@ -36,6 +37,7 @@
   },
   "lockdown": {
     "customTools": {
+      "codemode": "allow",
       "current_date": "allow",
       "run_npm_script": "allow",
       "commit_changes": "allow",
@@ -87,6 +89,7 @@
   },
   "lockdownSubagent": {
     "customTools": {
+      "codemode": "allow",
       "current_date": "allow",
       "run_npm_script": "allow",
       "commit_changes": "block",
