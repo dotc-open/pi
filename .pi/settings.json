@@ -1,6 +1,7 @@
 {
   "packages": [
     "../packages/pi-lockdown/src/index.ts",
+    "../packages/internal/release-tools/src/index.ts",
     "npm:@plannotator/pi-extension",
     "npm:@dotc/pi-platform-ai-provider",
     "npm:@dotc/pi-core"
@@ -52,7 +53,15 @@
       "chakra_v2_search": "allow",
       "fetch_url": "warn",
       "nest_generate": "warn",
-      "subagent": "allow"
+      "subagent": "allow",
+      "release_inspect": "allow",
+      "release_prepare": "warn",
+      "release_open_pr": "warn",
+      "release_pr_status": "allow",
+      "release_merge_pr": "warn",
+      "release_tag": "warn",
+      "release_publish": "warn",
+      "release_status": "allow"
     },
     "defaultTools": ["read", "edit", "write", "grep", "find", "ls"],
     "fileAccess": {
@@ -78,7 +87,15 @@
       "chakra_v2_docs": "allow",
       "chakra_v2_search": "allow",
       "nest_generate": "block",
-      "subagent": "block"
+      "subagent": "block",
+      "release_inspect": "allow",
+      "release_prepare": "block",
+      "release_open_pr": "block",
+      "release_pr_status": "allow",
+      "release_merge_pr": "block",
+      "release_tag": "block",
+      "release_publish": "block",
+      "release_status": "allow"
     },
     "defaultTools": ["read", "grep", "find", "ls"],
     "fileAccess": {

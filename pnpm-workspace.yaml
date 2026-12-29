@@ -1,5 +1,6 @@
 packages:
   - 'packages/*'
+  - 'packages/internal/*'
 allowBuilds:
   '@google/genai': true
   esbuild: true
