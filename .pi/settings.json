@@ -1,6 +1,6 @@
 {
   "packages": [
-    "npm:@dotc/pi-lockdown",
+    "../packages/pi-lockdown/src/index.ts",
     "npm:@plannotator/pi-extension",
     "npm:@dotc/pi-platform-ai-provider",
     "npm:@dotc/pi-core"
@@ -55,36 +55,11 @@
       "subagent": "allow"
     },
     "defaultTools": ["read", "edit", "write", "grep", "find", "ls"],
-    "protectedPatterns": ["**/.env*", "**/.git/**", "**/node_modules/**"],
     "fileAccess": {
-      "external": {
-        "protected": {
-          "read": "block",
-          "write": "block",
-          "edit": "block",
-          "other": "block"
-        },
-        "unprotected": {
-          "read": "warn",
-          "write": "block",
-          "edit": "block",
-          "other": "block"
-        }
-      },
-      "internal": {
-        "protected": {
-          "read": "warn",
-          "write": "warn",
-          "edit": "warn",
-          "other": "warn"
-        },
-        "unprotected": {
-          "read": "allow",
-          "write": "warn",
-          "edit": "warn",
-          "other": "warn"
-        }
-      }
+      "denyRead": ["**/.env*", "**/.git/**", "**/node_modules/**"],
+      "allowRead": [".", "./**/.env.development"],
+      "allowWrite": [],
+      "denyWrite": ["**/.env*", "**/.git/**", "**/node_modules/**", ":external"]
     }
   },
   "lockdownSubagent": {
@@ -106,36 +81,11 @@
       "subagent": "block"
     },
     "defaultTools": ["read", "grep", "find", "ls"],
-    "protectedPatterns": ["**/.env*", "**/.git/**"],
     "fileAccess": {
-      "external": {
-        "protected": {
-          "read": "block",
-          "write": "block",
-          "edit": "block",
-          "other": "block"
-        },
-        "unprotected": {
-          "read": "allow",
-          "write": "block",
-          "edit": "block",
-          "other": "block"
-        }
-      },
-      "internal": {
-        "protected": {
-          "read": "allow",
-          "write": "warn",
-          "edit": "warn",
-          "other": "warn"
-        },
-        "unprotected": {
-          "read": "allow",
-          "write": "warn",
-          "edit": "warn",
-          "other": "warn"
-        }
-      }
+      "denyRead": ["**/.env*", "**/.git/**"],
+      "allowRead": ["*"],
+      "allowWrite": [],
+      "denyWrite": ["*"]
     }
   }
 }

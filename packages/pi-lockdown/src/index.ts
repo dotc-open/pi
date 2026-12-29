@@ -1,22 +1,84 @@
 import path from 'node:path'
 
-import { type ExtensionAPI, getSettingsListTheme, isToolCallEventType } from '@earendil-works/pi-coding-agent'
+import {
+  type ExtensionAPI,
+  type ExtensionContext,
+  getSettingsListTheme,
+  isToolCallEventType,
+} from '@earendil-works/pi-coding-agent'
 import { Box, Container, SettingsList, Text } from '@earendil-works/pi-tui'
 
-import { SUBAGENT_FLAG } from './constants'
-import { type LockdownLevel, LockdownLevelSchema, LockdownSettingsSchema } from './schema'
-import { constructSettingsList, isInside, isPiReadablePath, loadSettings } from './utils'
+import { SUBAGENT_FLAG } from './constants.js'
+import { evaluateFilePath, type PathAction, type PathEvaluation } from './path-policy.js'
+import {
+  defaultLockdownSettings,
+  type LockdownLevel,
+  LockdownLevelSchema,
+  type LockdownSettings,
+  type PathPolicyKey,
+  type PathPolicySettings,
+} from './schema.js'
+import { applyListEdits, configureNewModeSession } from './session-editor.js'
+import { constructSettingsList, isInside, isPiReadablePath, loadSettings } from './utils.js'
+
+type BlockResult = { block: true; reason: string }
+
+function denyReason(toolName: string, inputPath: string, decision: PathEvaluation): string {
+  const rule = decision.rule ? `\n\nMatched deny rule: "${decision.rule}".` : ''
+  const target = decision.target !== decision.requested ? `\nResolved target: ${decision.target}.` : ''
+  return `[LOCKDOWN] Not allowed to perform action:\n\n${toolName}: ${inputPath}.${target}${rule}`
+}
+
+/**
+ * Prompts for a new-mode file call the policy did not allow. Returns
+ * `undefined` when the user allows the call once or for the session, otherwise
+ * a block result. Without a UI, the prompt fails closed.
+ */
+async function promptForPath(
+  ctx: ExtensionContext,
+  settings: PathPolicySettings,
+  toolName: string,
+  inputPath: string,
+  decision: PathEvaluation,
+  action: PathAction,
+): Promise<BlockResult | undefined> {
+  const detail = decision.rule ? `\n\nMatched rule: "${decision.rule}".` : ''
+  if (!ctx.hasUI) {
+    return { block: true, reason: `[LOCKDOWN] Not allowed to perform action:\n\n${toolName}: ${inputPath}.${detail}` }
+  }
+
+  const choice = await ctx.ui.select(
+    `[LOCKDOWN]\n⚠️ Allow agent to perform action?\n\n${toolName}: ${inputPath}${detail}`,
+    ['Allow once', 'Allow for this session', 'Block'],
+  )
+
+  if (choice === 'Allow for this session') {
+    const key: PathPolicyKey = action === 'read' ? 'allowRead' : 'allowWrite'
+    const relative = path.relative(ctx.cwd, decision.requested)
+    // `.` is the documented token for the project root, which has no relative form.
+    const entry = isInside(ctx.cwd, decision.requested) ? (relative === '' ? '.' : relative) : decision.requested
+    // Same in-memory arrays the /lockdown:session-permissions command edits.
+    settings[key] = applyListEdits(settings[key], { added: [entry], removed: [] })
+    ctx.ui.notify(`[LOCKDOWN] Added "${entry}" to ${key}.`, 'info')
+    return undefined
+  }
+
+  if (choice !== 'Allow once') {
+    return { block: true, reason: '[LOCKDOWN] Action blocked by user.' }
+  }
+  return undefined
+}
 
 // Settings
-let lockdownSettings = LockdownSettingsSchema.parse({
-  fileAccess: {
-    external: { protected: {}, unprotected: {} },
-    internal: { protected: {}, unprotected: {} },
-  },
-})
+let lockdownSettings = defaultLockdownSettings()
 
 function isSubagentProcess(pi: ExtensionAPI): boolean {
   return pi.getFlag(SUBAGENT_FLAG) === true || process.env.PI_LOCKDOWN_SUBAGENT === '1'
+}
+
+/** Tools a session activates: the configured built-ins plus every custom tool. */
+function sessionTools(settings: LockdownSettings): string[] {
+  return Array.from(new Set([...settings.defaultTools, ...Object.keys(settings.customTools)]))
 }
 
 /**
@@ -42,8 +104,7 @@ export default function (pi: ExtensionAPI) {
     lockdownSettings = loadedSettings
 
     // Set tools
-    const tools = (lockdownSettings.defaultTools as string[]).concat(Object.keys(lockdownSettings.customTools))
-    pi.setActiveTools(Array.from(new Set(tools)))
+    pi.setActiveTools(sessionTools(lockdownSettings))
   })
 
   pi.on('tool_call', async (event, ctx) => {
@@ -78,10 +139,6 @@ export default function (pi: ExtensionAPI) {
       inputPath = event.input ? JSON.stringify(event.input) : '.'
     }
 
-    const location: 'internal' | 'external' = isInside(ctx.cwd, inputPath) ? 'internal' : 'external'
-    const isProtected = lockdownSettings.protectedPatterns.some((pattern) => path.matchesGlob(inputPath, pattern))
-    const protection: 'protected' | 'unprotected' = isProtected ? 'protected' : 'unprotected'
-
     let permAction: 'read' | 'edit' | 'write' | undefined = undefined
 
     if (isRead) {
@@ -102,8 +159,25 @@ export default function (pi: ExtensionAPI) {
       return
     }
 
+    // New mode: built-in file tools go through the four path-list policy.
+    if (lockdownSettings.mode === 'new' && permAction) {
+      const action = permAction === 'read' ? 'read' : 'write'
+      const decision = evaluateFilePath(lockdownSettings, ctx.cwd, inputPath, action)
+      switch (decision.outcome) {
+        case 'allow':
+          return
+        case 'block':
+          return { block: true, reason: denyReason(event.toolName, inputPath, decision) }
+        case 'prompt':
+          return promptForPath(ctx, lockdownSettings, event.toolName, inputPath, decision, action)
+      }
+    }
+
     let permission: LockdownLevel
-    if (permAction && ['read', 'edit', 'write'].includes(permAction)) {
+    if (permAction && lockdownSettings.mode === 'legacy') {
+      const location: 'internal' | 'external' = isInside(ctx.cwd, inputPath) ? 'internal' : 'external'
+      const isProtected = lockdownSettings.protectedPatterns.some((pattern) => path.matchesGlob(inputPath, pattern))
+      const protection: 'protected' | 'unprotected' = isProtected ? 'protected' : 'unprotected'
       permission = lockdownSettings.fileAccess[location][protection][permAction]
     } else {
       // Custom tools: Default to warn
@@ -163,7 +237,18 @@ export default function (pi: ExtensionAPI) {
   pi.registerCommand('lockdown:session-permissions', {
     description: 'Configure file access permissions for session.',
     handler: async (_args, ctx) => {
-      const items = constructSettingsList(lockdownSettings)
+      const settings = lockdownSettings
+      if (settings.mode === 'new') {
+        await configureNewModeSession(
+          ctx,
+          settings,
+          pi.getAllTools().map((tool) => tool.name),
+        )
+        // Adds and deletes take effect now, not only at the next session start.
+        pi.setActiveTools(sessionTools(settings))
+        return
+      }
+      const items = constructSettingsList(settings)
 
       await ctx.ui.custom((_tui, theme, _kb, done) => {
         const container = new Container()
@@ -188,11 +273,11 @@ export default function (pi: ExtensionAPI) {
             // Handle value change
             const [permType, locationOrCustomTool, protection, perm] = id.split('__')
             if (permType === 'fileAccess') {
-              lockdownSettings.fileAccess[locationOrCustomTool as 'external' | 'internal'][
+              settings.fileAccess[locationOrCustomTool as 'external' | 'internal'][
                 protection as 'protected' | 'unprotected'
               ][perm as 'read' | 'write' | 'edit'] = LockdownLevelSchema.parse(newValue)
             } else {
-              lockdownSettings.customTools[locationOrCustomTool as string] = LockdownLevelSchema.parse(newValue)
+              settings.customTools[locationOrCustomTool as string] = LockdownLevelSchema.parse(newValue)
             }
           },
           () => done(undefined), // On close

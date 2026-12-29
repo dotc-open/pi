@@ -1,9 +1,18 @@
 {
-  "name": "@dotc/pi-lockdown",
+  "name": "@rjac/pi-lockdown",
   "version": "0.1.0",
   "description": "A Pi extension to add security constraints to agent tool usage.",
-  "author": "DOTC",
+  "author": "R Jacob",
   "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "keywords": [
     "pi-lockdown",
     "pi-package"
@@ -12,6 +21,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "check-types": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
     "build": "tsc -p tsconfig.build.json",
     "prepublishOnly": "pnpm build"
   },
@@ -30,7 +40,8 @@
     "@repo/eslint-config": "workspace:*",
     "@types/node": "^22.20.5",
     "eslint": "^10.12.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.4"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
