@@ -14,6 +14,7 @@ Refer to [this folder](./setup/) for setup instructions.
 | [`@dotc/pi-platform-ai-provider`](packages/pi-platform-ai-provider) | Integrates Platform AI with Pi as a provider and adds LiteLLM session tracking headers.                                             |
 | [`@dotc/pi-chakra-v2-docs`](packages/pi-chakra-v2-docs)             | Offline Chakra UI v2 documentation.                                                                                                 |
 | [`@rjac/pi-lockdown`](packages/pi-lockdown)                         | An opinionated extension that adds security constraints to agent tool usage.                                                        |
+| [`@rjac/pi-herdr-tools`](packages/pi-herdr-tools)                   | Herdr tools: observe and control herdr-core terminals and agents, and dispatch visible sub-agents.                                  |
 
 ## Release Steps
 
