@@ -2,7 +2,7 @@
 name: scout
 description: Gather information from files and responses from commands to return compressed context for handoff to the parent agent
 tools: read, grep, find, ls, git_inspect, shadcn_search, shadcn_docs, current_date
-model: platform-ai/bedrock.gpt-6-luna
+model: platform-ai/bedrock.claude-haiku-5-5
 thinkingLevel: medium
 ---
 
